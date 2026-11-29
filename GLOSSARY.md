@@ -172,7 +172,9 @@ _Avoid_: Stats, history, record, analytics
 Material whose most recent answer was not right, and which is therefore worth
 practising again. Only a correct answer clears it. A partial answer and
 skipping it both leave it standing: neither says the material can be done,
-and "not yet right" is what a Weakness is.
+and "not yet right" is what a Weakness is. A person can also remove one from
+the Needs practice list, which hides it until a later wrong answer brings it
+back.
 _Avoid_: Mistake, error, wrong answer, gap
 
 **Drill**:

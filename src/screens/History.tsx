@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   drillText,
   groupByLanguage,
+  itemKey,
   itemProgress,
   pickRandom,
   RANDOM_DRILL_SIZE,
@@ -12,7 +13,7 @@ import {
   type WeaknessGroup,
 } from "../domain/progress";
 import { languageById, type LanguageId, type Run, type SetupFill } from "../domain/types";
-import { clearRuns, deleteRun, listAllRuns } from "../storage/db";
+import { clearRuns, deleteRun, dismissWeakness, listAllRuns, listDismissed } from "../storage/db";
 
 /**
  * How many past Runs the screen lists.
@@ -73,10 +74,21 @@ export function History({ onBack, onDrill, onStorageFail }: Props) {
   const [unreadable, setUnreadable] = useState(false);
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [copy, setCopy] = useState<Copy>(null);
+  /**
+   * When each Weakness was taken off the list, by its identity.
+   *
+   * A Weakness is worked out from the Runs, so removing one is a note here
+   * rather than a deletion: a later wrong answer is newer than the note and
+   * brings the material back.
+   */
+  const [dismissed, setDismissed] = useState<Map<string, number>>(() => new Map());
 
   useEffect(() => {
-    void listAllRuns()
-      .then(setRuns)
+    void Promise.all([listAllRuns(), listDismissed()])
+      .then(([allRuns, notes]) => {
+        setRuns(allRuns);
+        setDismissed(new Map(notes.map((n): [string, number] => [n.key, n.at])));
+      })
       .catch(() => {
         // The store cannot be read, and a blocked store will not fix itself.
         // An empty list rather than a wait that never ends: the person still
@@ -88,7 +100,16 @@ export function History({ onBack, onDrill, onStorageFail }: Props) {
   }, [onStorageFail]);
 
   const summaries = useMemo(() => (runs ?? []).map(summarise), [runs]);
-  const weak = useMemo(() => weaknesses(itemProgress(runs ?? [])), [runs]);
+  const weak = useMemo(
+    () =>
+      weaknesses(itemProgress(runs ?? [])).filter((p) => {
+        const removedAt = dismissed.get(itemKey(p));
+        // No note, or a note from before the latest wrong answer: still a
+        // Weakness. A note newer than the last answer is what hides it.
+        return removedAt === undefined || removedAt < p.lastSeen;
+      }),
+    [runs, dismissed],
+  );
   const groups = useMemo(() => groupByLanguage(weak), [weak]);
 
   async function remove(id: string) {
@@ -104,6 +125,18 @@ export function History({ onBack, onDrill, onStorageFail }: Props) {
     try {
       await clearRuns();
       setRuns([]);
+    } catch {
+      onStorageFail();
+    }
+  }
+
+  /** Take one Weakness off the list, remembering when, so a fresh miss returns it. */
+  async function dismiss(item: ItemProgress) {
+    const key = itemKey(item);
+    const at = Date.now();
+    try {
+      await dismissWeakness(key, at);
+      setDismissed((prev) => new Map(prev).set(key, at));
     } catch {
       onStorageFail();
     }
@@ -180,6 +213,14 @@ export function History({ onBack, onDrill, onStorageFail }: Props) {
                         {item.correct} right · {item.wrong} wrong
                         {item.partial > 0 ? ` · ${item.partial} half` : ""}
                       </span>
+                      <button
+                        className="rowbtn"
+                        onClick={() => void dismiss(item)}
+                        aria-label={`Remove ${item.text} from needs practice`}
+                        title="Remove from needs practice"
+                      >
+                        ✕
+                      </button>
                     </div>
                   ))}
                   <button

@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Run } from "../domain/types";
-import { clearRuns, deleteRun, listAllRuns } from "../storage/db";
+import { clearRuns, deleteRun, dismissWeakness, listAllRuns, listDismissed } from "../storage/db";
 import { History } from "./History";
 
 vi.mock("../storage/db", () => ({
   listAllRuns: vi.fn().mockResolvedValue([]),
   deleteRun: vi.fn().mockResolvedValue(undefined),
   clearRuns: vi.fn().mockResolvedValue(undefined),
+  listDismissed: vi.fn().mockResolvedValue([]),
+  dismissWeakness: vi.fn().mockResolvedValue(undefined),
 }));
 
 function makeRun(over: Partial<Run> = {}): Run {
@@ -45,6 +47,7 @@ afterEach(() => {
   // clearAllMocks empties the calls but leaves the implementation a test set,
   // so each test has to put the empty list back or it inherits the last one.
   vi.mocked(listAllRuns).mockResolvedValue([]);
+  vi.mocked(listDismissed).mockResolvedValue([]);
 });
 
 describe("History", () => {
@@ -85,6 +88,57 @@ describe("History", () => {
     expect(await screen.findByText("圖書館")).toBeTruthy();
     // The one that went right is not worth offering back.
     expect(screen.queryByText("醫院")).toBeNull();
+  });
+
+  it("removes a Weakness from the needs practice list", async () => {
+    vi.mocked(listAllRuns).mockResolvedValue([
+      makeRun({
+        chunks: ["圖書館"],
+        results: [{ index: 0, transcript: "", outcome: "wrong" }],
+      }),
+    ]);
+    renderHistory();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Remove 圖書館 from needs practice/ }),
+    );
+
+    expect(dismissWeakness).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByText("圖書館")).toBeNull());
+  });
+
+  it("keeps off the list a Weakness removed after its last wrong answer", async () => {
+    vi.mocked(listAllRuns).mockResolvedValue([
+      makeRun({
+        startedAt: 1_000,
+        chunks: ["圖書館"],
+        results: [{ index: 0, transcript: "", outcome: "wrong" }],
+      }),
+    ]);
+    vi.mocked(listDismissed).mockResolvedValue([
+      { key: JSON.stringify(["zh", "圖書館"]), at: 2_000 },
+    ]);
+    renderHistory();
+
+    // The Run is still listed, but the removed material is not offered again.
+    await screen.findByText(/Lesson 1/);
+    expect(screen.queryByText("圖書館")).toBeNull();
+  });
+
+  it("brings a Weakness back when it went wrong again after being removed", async () => {
+    vi.mocked(listAllRuns).mockResolvedValue([
+      makeRun({
+        startedAt: 3_000,
+        chunks: ["圖書館"],
+        results: [{ index: 0, transcript: "", outcome: "wrong" }],
+      }),
+    ]);
+    vi.mocked(listDismissed).mockResolvedValue([
+      { key: JSON.stringify(["zh", "圖書館"]), at: 1_000 },
+    ]);
+    renderHistory();
+
+    expect(await screen.findByText("圖書館")).toBeTruthy();
   });
 
   it("shows how often the material went right, half-right and wrong", async () => {

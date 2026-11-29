@@ -58,6 +58,8 @@ vi.mock("./storage/db", () => ({
   listAllRuns: vi.fn(async () => store.runs),
   deleteRun: vi.fn().mockResolvedValue(undefined),
   clearRuns: vi.fn().mockResolvedValue(undefined),
+  listDismissed: vi.fn().mockResolvedValue([]),
+  dismissWeakness: vi.fn().mockResolvedValue(undefined),
   getVoiceProfile: vi.fn().mockResolvedValue(null),
   getVoiceHead: vi.fn().mockResolvedValue(null),
   saveVoiceProfile: vi.fn().mockResolvedValue(undefined),

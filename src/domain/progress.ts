@@ -69,6 +69,16 @@ function keyOf(language: LanguageId, text: string): string {
 }
 
 /**
+ * The identity of a piece of material: its Language and its text.
+ *
+ * Exposed so the screen that lists Weaknesses can name the one being removed
+ * with the same key the progress is worked out under.
+ */
+export function itemKey(item: Pick<ItemProgress, "language" | "text">): string {
+  return keyOf(item.language, item.text);
+}
+
+/**
  * How one Chunk was answered.
  *
  * A Transcript is graded; a Paper Answer is marked by the person. Both end up

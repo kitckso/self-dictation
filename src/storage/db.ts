@@ -8,13 +8,15 @@ import type { VoicePhrases, VoiceProfile } from "../voice/profile";
  */
 
 const DB_NAME = "self-dictation";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const COLLECTIONS = "collections";
 const RUNS = "runs";
 /** What a person's own commands are called, and whether they are in use. */
 const VOICE_PROFILES = "voiceProfiles";
 /** The trained head behind those names. */
 const VOICE_HEADS = "voiceHeads";
+/** Weaknesses the person has taken off the Needs practice list. */
+const DISMISSED = "dismissed";
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -39,6 +41,9 @@ function open(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(VOICE_HEADS)) {
         db.createObjectStore(VOICE_HEADS, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(DISMISSED)) {
+        db.createObjectStore(DISMISSED, { keyPath: "key" });
       }
     };
     req.onsuccess = () => {
@@ -134,6 +139,24 @@ export async function saveRun(r: Run): Promise<void> {
 
 export async function deleteRun(id: string): Promise<void> {
   await tx(RUNS, "readwrite", (s) => s.delete(id));
+}
+
+/** A Weakness the person has taken off the Needs practice list. */
+export interface DismissedWeakness {
+  /** The material's identity: its Language and text, as JSON. */
+  key: string;
+  /** When it was dismissed; a later wrong answer brings it back. */
+  at: number;
+}
+
+/** Every dismissed Weakness, so the list can leave them out. */
+export async function listDismissed(): Promise<DismissedWeakness[]> {
+  return tx<DismissedWeakness[]>(DISMISSED, "readonly", (s) => s.getAll());
+}
+
+/** Take one Weakness off the Needs practice list. */
+export async function dismissWeakness(key: string, at: number): Promise<void> {
+  await tx(DISMISSED, "readwrite", (s) => s.put({ key, at }));
 }
 
 /** Forget every Run, for a person who wants the record gone. */
