@@ -12,8 +12,9 @@ import {
   type ItemProgress,
   type WeaknessGroup,
 } from "../domain/progress";
-import { languageById, type LanguageId, type Run, type SetupFill } from "../domain/types";
+import { isChinese, languageById, type LanguageId, type Run, type SetupFill } from "../domain/types";
 import { clearRuns, deleteRun, dismissWeakness, listAllRuns, listDismissed } from "../storage/db";
+import { HAN_FONT } from "../lib/fonts";
 
 /**
  * How many past Runs the screen lists.
@@ -208,7 +209,12 @@ export function History({ onBack, onDrill, onStorageFail }: Props) {
                   </p>
                   {group.items.map((item) => (
                     <div className="saved-row" key={`${group.language}:${item.text}`}>
-                      <span className="nm">{item.text}</span>
+                      <span
+                        className="nm content"
+                        style={isChinese(group.language) ? { fontFamily: HAN_FONT } : undefined}
+                      >
+                        {item.text}
+                      </span>
                       <span className="chip">
                         {item.correct} right · {item.wrong} wrong
                         {item.partial > 0 ? ` · ${item.partial} half` : ""}

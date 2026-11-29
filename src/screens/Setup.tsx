@@ -3,6 +3,7 @@ import { draftTitle, findCollectionByTitle, planCollectionSave } from "../domain
 import { formatText, toChunks } from "../domain/chunking";
 import {
   LANGUAGES,
+  isChinese,
   languageById,
   type LanguageId,
   type Mode,
@@ -14,6 +15,7 @@ import type { VoiceOption } from "../tts";
 import { deleteCollection, listCollections, saveCollection } from "../storage/db";
 import { newId } from "../lib/id";
 import { readPinyin, storePinyin } from "../lib/pinyinPref";
+import { HAN_FONT } from "../lib/fonts";
 import type { Collection } from "../domain/types";
 import { voiceTrainer } from "../voice";
 import { totalSamples, type VoiceProfile } from "../voice/profile";
@@ -349,6 +351,7 @@ export function Setup({
         <p className="lbl">3 · Content</p>
         <textarea
           className="box"
+          style={isChinese(language) ? { fontFamily: HAN_FONT } : undefined}
           rows={5}
           value={text}
           onChange={(e) => setText(e.target.value)}

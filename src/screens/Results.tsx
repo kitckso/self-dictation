@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
+import { HAN_FONT } from "../lib/fonts";
 import { grade, isMistake, scoreChunk, scoreRun, WRONG_BELOW } from "../domain/grading";
 import {
+  isChinese,
   languageById,
   type ChunkResult,
   type LanguageId,
@@ -128,7 +130,10 @@ export function Results({
                 {i + 1} · {g.typed ? `${Math.round((g.score ?? 0) * 100)}% typed` : "on paper"}
                 {g.typed && outcome !== null && " · marked by you"}
               </p>
-              <p className="ref">
+              <p
+                className="ref"
+                style={isChinese(language) ? { fontFamily: HAN_FONT } : undefined}
+              >
                 {g.parts
                   ? g.parts.map((part, k) => (
                       <span key={k} className={`tok ${part.kind}`}>

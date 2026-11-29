@@ -18,8 +18,9 @@ export default defineConfig({
       includeAssets: ["icon.svg"],
       workbox: {
         // The speech-commands model is served from this app so voice commands
-        // work offline; its weight shards have no file extension.
-        globPatterns: ["**/*.{js,css,html,svg,png,ico,json,webmanifest}", "models/**/*"],
+        // work offline; its weight shards have no file extension. The bundled
+        // Free HK Kai web font is cached too, so Chinese renders offline.
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,json,webmanifest,ttf}", "models/**/*"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },
       manifest: {

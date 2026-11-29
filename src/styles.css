@@ -25,6 +25,17 @@
   --statusbar: #101014;
 }
 
+/* Free HK Kai (自由香港楷書) — CC BY 4.0, © 2016 Free Hong Kong Fonts.
+   Bundled so Chinese renders in it on devices that cannot install fonts.
+   License: src/assets/fonts/LICENSE-Free-HK-Kai.txt */
+@font-face {
+  font-family: "Free HK Kai 4700";
+  src: url("./assets/fonts/FreeHKKai4700.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Daylight and desk use: the same layout with the contrast reversed. The
    accent darkens so white text on it still reads, and the diff colours darken
    so they are not pale marks on a pale ground. */
@@ -370,6 +381,10 @@ h2 {
   white-space: nowrap;
   font-size: 14px;
 }
+/* Dictation content in the progress list, sized like the Results reference. */
+.saved-row .nm.content {
+  font-size: 18px;
+}
 /* The question a ✕ asks before it takes a Run away, on its row. */
 .confirm-note {
   font-size: 12px;
@@ -494,6 +509,17 @@ h2 {
 .ref {
   font-size: 18px;
   line-height: 1.7;
+}
+/* Dictation content in a Chinese language. The screens also set this inline;
+   the rule is kept so an older cached bundle that only adds the class still
+   renders in Free HK Kai. */
+.han {
+  font-family:
+    "Free HK Kai 4700",
+    "Free HK Kai",
+    "Noto Sans HK",
+    "PingFang HK",
+    sans-serif;
 }
 .tok {
   border-radius: 3px;

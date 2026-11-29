@@ -241,3 +241,7 @@ See [GLOSSARY.md](GLOSSARY.md) for the vocabulary this project uses.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+The bundled **Free HK Kai** (自由香港楷書) font is © 2016 Free Hong Kong Fonts,
+licensed under CC BY 4.0; its license is in
+`src/assets/fonts/LICENSE-Free-HK-Kai.txt`.

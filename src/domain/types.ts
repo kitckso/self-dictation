@@ -44,6 +44,11 @@ export function languageById(id: LanguageId): Language {
   return found;
 }
 
+/** Whether a Language is one of the Chinese ones (Mandarin or Cantonese). */
+export function isChinese(language: LanguageId): boolean {
+  return language === "zh" || language === "yue";
+}
+
 /** Material the Setup screen starts with. */
 export interface SetupFill {
   language: LanguageId;
