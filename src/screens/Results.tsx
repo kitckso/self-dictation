@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { HAN_FONT } from "../lib/fonts";
+import { Zoom } from "./Zoom";
 import { grade, isMistake, scoreChunk, scoreRun, WRONG_BELOW } from "../domain/grading";
 import {
   isChinese,
@@ -62,6 +63,8 @@ export function Results({
 }: Props) {
   /** The typed Chunks whose mark row the person has asked to see. */
   const [marking, setMarking] = useState<ReadonlySet<number>>(new Set());
+  /** The Chunk being read in the large zoom, by its index, or null. */
+  const [zoom, setZoom] = useState<number | null>(null);
   /**
    * Graded once per change, not once per score and once per diff.
    *
@@ -132,6 +135,17 @@ export function Results({
               </p>
               <p
                 className="ref"
+                role="button"
+                tabIndex={0}
+                aria-label={`Zoom this line: ${chunk}`}
+                title="Click to zoom"
+                onClick={() => setZoom(i)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setZoom(i);
+                  }
+                }}
                 style={isChinese(language) ? { fontFamily: HAN_FONT } : undefined}
               >
                 {g.parts
@@ -188,6 +202,10 @@ export function Results({
       <button className="btn primary" onClick={onSetup}>
         New dictation
       </button>
+
+      {zoom !== null && chunks[zoom] !== undefined && (
+        <Zoom text={chunks[zoom]} language={language} onClose={() => setZoom(null)} />
+      )}
     </div>
   );
 }

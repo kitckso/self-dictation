@@ -15,6 +15,7 @@ import {
 import { isChinese, languageById, type LanguageId, type Run, type SetupFill } from "../domain/types";
 import { clearRuns, deleteRun, dismissWeakness, listAllRuns, listDismissed } from "../storage/db";
 import { HAN_FONT } from "../lib/fonts";
+import { Zoom } from "./Zoom";
 
 /**
  * How many past Runs the screen lists.
@@ -83,6 +84,8 @@ export function History({ onBack, onDrill, onStorageFail }: Props) {
    * brings the material back.
    */
   const [dismissed, setDismissed] = useState<Map<string, number>>(() => new Map());
+  /** The Weakness being read in the large zoom, or null. */
+  const [zoom, setZoom] = useState<{ text: string; language: LanguageId } | null>(null);
 
   useEffect(() => {
     void Promise.all([listAllRuns(), listDismissed()])
@@ -211,6 +214,17 @@ export function History({ onBack, onDrill, onStorageFail }: Props) {
                     <div className="saved-row" key={`${group.language}:${item.text}`}>
                       <span
                         className="nm content"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Zoom this item: ${item.text}`}
+                        title="Click to zoom"
+                        onClick={() => setZoom({ text: item.text, language: group.language })}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setZoom({ text: item.text, language: group.language });
+                          }
+                        }}
                         style={isChinese(group.language) ? { fontFamily: HAN_FONT } : undefined}
                       >
                         {item.text}
@@ -362,6 +376,9 @@ export function History({ onBack, onDrill, onStorageFail }: Props) {
       )}
 
       {/* Always here, so that a store which cannot be read cannot trap anyone. */}
+      {zoom && (
+        <Zoom text={zoom.text} language={zoom.language} onClose={() => setZoom(null)} />
+      )}
       <button className="btn primary" onClick={onBack}>
         New dictation
       </button>

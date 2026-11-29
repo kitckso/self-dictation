@@ -1043,6 +1043,43 @@ dialog.voice::backdrop {
   margin-top: 8px;
 }
 
+/* ---------- zoom ---------- */
+/* A large, near-full-screen view of one line of dictation content. */
+dialog.zoom {
+  width: calc(100vw - 16px);
+  height: calc(100dvh - 16px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--bg2);
+  color: var(--fg);
+  overflow: hidden;
+}
+dialog.zoom::backdrop {
+  background: #000000c0;
+  backdrop-filter: blur(4px);
+}
+/* JS grows this to the largest size that fits; the value here is the fallback. */
+.zoom-text {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-size: 32px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* The reference and the needs-practice text open the zoom when tapped. */
+.ref[role="button"],
+.nm.content[role="button"] {
+  cursor: zoom-in;
+}
+
 @media (max-width: 380px) {
   .share-actions {
     flex-wrap: wrap;
