@@ -51,12 +51,12 @@ interface Props {
 const SAMPLES: Record<Mode, Record<LanguageId, string>> = {
   paragraph: {
     yue: "今日天氣唔錯。我打算去公園散步。不過好似會落雨。不如返屋企啦。",
-    zh: "今天天气不错。我打算去公园散步。不过好像要下雨了。不如回家吧。",
+    zh: "今天天氣不錯。我打算去公園散步。不過好像要下雨了。不如回家吧。",
     en: "The weather is unusually pleasant this morning.\nI had planned to walk along the harbour after lunch.",
   },
   vocab: {
     yue: "圖書館\n醫院\n機場\n銀行",
-    zh: "图书馆\n医院\n机场\n银行",
+    zh: "圖書館\n醫院\n機場\n銀行",
     en: "library\nhospital\nairport",
   },
 };
@@ -153,7 +153,7 @@ export function Setup({
       language === "en"
         ? "Testing one, two, three."
         : language === "zh"
-          ? "今天天气不错。"
+          ? "今天天氣不錯。"
           : "今日天氣唔錯。";
     void webSpeech
       .speak(sample, {
