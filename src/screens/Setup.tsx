@@ -93,7 +93,7 @@ export function Setup({
   const [language, setLanguage] = useState<LanguageId>(initial?.language ?? "zh");
   /** Whether a Mandarin Run shows Pinyin under each Chunk. Mandarin only. */
   const [showPinyin, setShowPinyin] = useState(readPinyin);
-  const [mode, setMode] = useState<Mode>(initial?.mode ?? "paragraph");
+  const [mode, setMode] = useState<Mode>(initial?.mode ?? "vocab");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [text, setText] = useState(initial?.text ?? "");
   const [collections, setCollections] = useState<Collection[]>([]);
@@ -333,11 +333,11 @@ export function Setup({
       <section>
         <p className="lbl">2 · Mode</p>
         <div className="seg">
-          <button aria-pressed={mode === "paragraph"} onClick={() => setMode("paragraph")}>
-            Paragraph
-          </button>
           <button aria-pressed={mode === "vocab"} onClick={() => setMode("vocab")}>
             Vocabulary
+          </button>
+          <button aria-pressed={mode === "paragraph"} onClick={() => setMode("paragraph")}>
+            Paragraph
           </button>
         </div>
         <p className="note" style={{ marginTop: 8 }}>

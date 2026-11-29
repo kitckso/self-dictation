@@ -144,7 +144,7 @@ describe("Setup", () => {
   });
 
   it("offers the link and the code for what has been set up", async () => {
-    renderSetup();
+    renderSetup({ initial: { language: "zh", mode: "paragraph", title: "", text: "" } });
     fireEvent.change(screen.getByPlaceholderText(/paste a passage/i), {
       target: { value: "今日天氣唔錯。我打算去公園散步。" },
     });
@@ -155,7 +155,9 @@ describe("Setup", () => {
   });
 
   it("formats a Chinese paragraph into one chunk per line", () => {
-    const { container } = renderSetup();
+    const { container } = renderSetup({
+      initial: { language: "zh", mode: "paragraph", title: "", text: "" },
+    });
     fireEvent.change(screen.getByPlaceholderText(/paste a passage/i), {
       target: {
         value: "今天天气不错 tian qi bu cuo 。I plan to walk.\n不过好像要下雨了。",
