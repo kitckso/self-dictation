@@ -243,7 +243,8 @@ describe("App", () => {
     fireEvent.change(await screen.findByRole("textbox", { name: /answer for chunk 1/i }), {
       target: { value: "library" },
     });
-    fireEvent.change(screen.getByRole("textbox", { name: /answer for chunk 2/i }), {
+    fireEvent.click(screen.getByRole("button", { name: /next chunk/i }));
+    fireEvent.change(await screen.findByRole("textbox", { name: /answer for chunk 2/i }), {
       target: { value: "hospit" },
     });
     fireEvent.click(screen.getByRole("button", { name: /^end$/i }));

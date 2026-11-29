@@ -7,7 +7,6 @@ import {
   MAX_REPEATS,
   MIN_REPEATS,
 } from "../domain/autoplay";
-import { significantLength } from "../domain/chunking";
 import { DEFAULT_RATE, formatRate, MAX_RATE, MIN_RATE, stepRate } from "../domain/rate";
 import { languageById, type LanguageId, type Mode } from "../domain/types";
 import { pinyinOf } from "../domain/romanize";
@@ -92,11 +91,12 @@ function failureReason(result: "cut-off" | "failed"): string {
 }
 
 /**
- * Every Chunk visible as a numbered slot so you can see how much is left
- * without seeing a word of it.
+ * One Chunk at a time, filling the screen.
  *
- * Nothing about the material appears here — no Reference, no score. Listen,
- * write it down, and the whole Passage is revealed at once on Results.
+ * The Passage is not listed: the current Chunk is the whole screen, with its
+ * Pinyin large above the answer and a big play orb, so there is nothing to
+ * read ahead and no list to lose your place in. The rail keeps the controls
+ * that are not the current Chunk — auto-play, its settings, and the end.
  */
 export function Run({
   run,
@@ -141,11 +141,10 @@ export function Run({
   /** Whether a Mandarin Chunk shows its Pinyin. The switch is Mandarin-only. */
   const [showPinyin, setShowPinyin] = useState(readPinyin);
   const typingAllowed = answerOn === "typed";
-  const listRef = useRef<HTMLDivElement>(null);
   const tag = speakTag(run.language);
   const typedCount = Object.values(transcripts).filter((t) => t.trim()).length;
   /**
-   * The Pinyin under each Chunk, or an empty list when it is not being shown.
+   * The Pinyin for the current Chunk, or nothing when it is not being shown.
    *
    * Only Mandarin has an Overlay, so an English or Cantonese Run never computes
    * it — and a Mandarin Run that has switched it off does not either.
@@ -160,8 +159,8 @@ export function Run({
   /** Anything at all is speaking, so every play control now means stop. */
   const playing = auto || speaking !== null;
   /**
-   * The rail's play button is a glyph to save width, so its name has to say
-   * what the glyph means — including which Chunk it would speak.
+   * The play button is a glyph to save space, so its name has to say what the
+   * glyph means — including which Chunk it would speak.
    */
   const playLabel = playing ? "Stop" : `Speak chunk ${cursor + 1}`;
 
@@ -295,11 +294,6 @@ export function Run({
   }, [commands, speechTurn, commandRetry]);
 
   useEffect(() => {
-    const el = listRef.current?.querySelector(`[data-slot="${cursor}"]`);
-    el?.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
-  }, [cursor]);
-
-  useEffect(() => {
     if (!auto) return;
     const gen = ++playGen.current;
     const mine = () => gen === playGen.current;
@@ -403,12 +397,6 @@ export function Run({
     storePinyin(enabled);
   }
 
-  /** Moving the cursor deliberately ends auto-play rather than fighting it. */
-  function focusSlot(i: number) {
-    if (auto) stopPlayback();
-    setCursor(i);
-  }
-
   /** Say one Chunk once, without touching auto-play. */
   async function playOnce(i: number) {
     const gen = ++playGen.current;
@@ -443,13 +431,13 @@ export function Run({
   }
 
   /**
-   * Move on and say the next Chunk once. Shared by the rail's next button and
-   * the voice's next word.
+   * Move on and say the next Chunk once. Shared by the next button and the
+   * voice's next word.
    *
    * By default it keeps auto-play on if it was already running, which is what
    * the voice wants: a command arrives only in the silence between plays. The
-   * rail button passes `false`, because it can be tapped mid-play and a
-   * one-shot play must not turn into auto-play.
+   * button passes `false`, because it can be tapped mid-play and a one-shot
+   * play must not turn into auto-play.
    *
    * On the last Chunk there is nowhere to move on to, so the voice handler
    * finishes the Run instead of calling this.
@@ -468,6 +456,7 @@ export function Run({
       void playOnce(nextIndex);
     }
   }
+
   /**
    * The voice's repeat word: say the current Chunk again.
    *
@@ -500,14 +489,17 @@ export function Run({
 
   return (
     <>
-      <div className="run-scroll" ref={listRef}>
-        <div className="run-head">
+      <div className="run-stage">
+        <header className="run-head">
           <span className="nm">{run.title}</span>
           <span className="note">
             {cursor + 1}/{run.chunks.length}
             {typingAllowed && typedCount > 0 && ` · ${typedCount} typed`}
           </span>
-        </div>
+          <button className="run-end" title="End the Run and reveal the Passage" onClick={finish}>
+            end
+          </button>
+        </header>
 
         {speechError && (
           <p className="note bad">
@@ -571,52 +563,31 @@ export function Run({
           )}
         </div>
 
-        {run.chunks.map((chunk, i) => (
-          <article
-            className={`slot${i === cursor ? " now" : ""}`}
-            data-slot={i}
-            key={i}
-            // A pointer shortcut for moving the cursor. It is deliberately not
-            // focusable: the rail's up/down buttons already do this by keyboard,
-            // and one tab stop per Chunk would bury the controls that matter.
-            onClick={() => focusSlot(i)}
+        <div className="run-focus">
+          {romanized[cursor] && <p className="run-roman">{romanized[cursor]}</p>}
+          {typingAllowed ? (
+            <textarea
+              className="answer run-answer"
+              rows={1}
+              // Without this a screen reader hears an unlabelled field and no
+              // way to tell which Chunk it is for.
+              aria-label={`Answer for chunk ${cursor + 1}`}
+              placeholder="type what you hear"
+              value={transcripts[cursor] ?? ""}
+              onChange={(e) => setTranscripts((prev) => ({ ...prev, [cursor]: e.target.value }))}
+            />
+          ) : (
+            <p className="note paper">write it on paper</p>
+          )}
+          <button
+            className="run-orb"
+            aria-label={playLabel}
+            title={playLabel}
+            onClick={() => void speak(cursor)}
           >
-            <header>
-              <span className="num">{i + 1}</span>
-              <span className="chip">{significantLength(chunk)} chars</span>
-              <div className="spacer" />
-              <button
-                className="mini"
-                disabled={auto}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  void speak(i);
-                }}
-              >
-                {speaking === i ? "■ stop" : "▶ speak"}
-              </button>
-            </header>
-
-            <div className="slot-body">
-              {romanized[i] && <p className="roman">{romanized[i]}</p>}
-              {typingAllowed ? (
-                <textarea
-                  className="answer"
-                  rows={1}
-                  // Without this a screen reader hears N identical fields and
-                  // no way to tell which Chunk is which.
-                  aria-label={`Answer for chunk ${i + 1}`}
-                  placeholder="type what you hear"
-                  value={transcripts[i] ?? ""}
-                  onChange={(e) => setTranscripts((prev) => ({ ...prev, [i]: e.target.value }))}
-                  onClick={(e) => e.stopPropagation()}
-                />
-              ) : (
-                <p className="note paper">write it on paper</p>
-              )}
-            </div>
-          </article>
-        ))}
+            {playing ? "■" : "▶"}
+          </button>
+        </div>
       </div>
 
       <div className="run-foot">
@@ -688,17 +659,25 @@ export function Run({
           </div>
         )}
 
-        <div className="run-rail">
+        <div className="run-pills">
           <button
-            className="k"
-            aria-label={playLabel}
-            title={playLabel}
-            onClick={() => void speak(cursor)}
+            className={`run-pill${auto ? " on" : ""}`}
+            aria-pressed={auto}
+            onClick={toggleAuto}
+            title={auto ? "Stop auto-play" : `Play from chunk ${cursor + 1} to the end`}
           >
-            {playing ? "■" : "▶"}
+            auto
           </button>
           <button
-            className="rail-btn"
+            className={`run-pill${autoOpen ? " on" : ""}`}
+            aria-expanded={autoOpen}
+            onClick={() => setAutoOpen((open) => !open)}
+            title="Repeats, pause and speed"
+          >
+            {repeats}× · {delaySec}s{rate !== DEFAULT_RATE && ` · ${formatRate(rate)}`}
+          </button>
+          <button
+            className="run-pill"
             aria-label="Previous chunk"
             title="Previous chunk"
             onClick={back}
@@ -707,36 +686,13 @@ export function Run({
             ↑
           </button>
           <button
-            className="rail-btn rail-next"
+            className="run-pill run-pill-next"
             aria-label="Next chunk"
             title="Next chunk"
             onClick={() => nextAndPlay(false)}
             disabled={cursor === run.chunks.length - 1}
           >
-            ↓ next
-          </button>
-          <button
-            className={`rail-btn${auto ? " on" : ""}`}
-            aria-pressed={auto}
-            onClick={toggleAuto}
-            title={auto ? "Stop auto-play" : `Play from chunk ${cursor + 1} to the end`}
-          >
-            auto
-          </button>
-          <button
-            className={`rail-btn${autoOpen ? " on" : ""}`}
-            aria-expanded={autoOpen}
-            onClick={() => setAutoOpen((open) => !open)}
-            title="Repeats, pause and speed"
-          >
-            {repeats}× · {delaySec}s{rate !== DEFAULT_RATE && ` · ${formatRate(rate)}`}
-          </button>
-          <button
-            className="rail-btn go"
-            title="End the Run and reveal the Passage"
-            onClick={finish}
-          >
-            end
+            next ↓
           </button>
         </div>
       </div>
@@ -746,12 +702,4 @@ export function Run({
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/** Someone who has asked for less motion should not be scrolled smoothly. */
-function reducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true
-  );
 }

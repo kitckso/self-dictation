@@ -154,8 +154,7 @@ h2 {
   z-index: 20;
 }
 
-.scroll,
-.run-scroll {
+.scroll {
   flex: 1;
   overflow-y: auto;
   min-height: 0;
@@ -309,7 +308,7 @@ h2 {
   font-weight: 650;
 }
 .btn:disabled,
-.rail-btn:disabled,
+.run-pill:disabled,
 .rowbtn:disabled,
 .mark:disabled {
   opacity: 0.4;
@@ -392,16 +391,6 @@ h2 {
   white-space: nowrap;
 }
 
-/* ---------- run: layout B, one slot per Chunk ---------- */
-.run-scroll {
-  padding: 10px 14px 110px;
-}
-/* 110px reserves the rail. The settings panel stacks above the rail inside the
-   same fixed foot, so with it open the list needs room to scroll clear of it:
-   three 28px rows, the panel's own padding, and the foot's 6px gap. */
-.app:has(.auto-panel) .run-scroll {
-  padding-bottom: 240px;
-}
 .run-head {
   display: flex;
   align-items: baseline;
@@ -416,39 +405,6 @@ h2 {
   white-space: nowrap;
 }
 
-.slot {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  margin-bottom: 10px;
-  background: var(--bg2);
-  overflow: hidden;
-}
-.slot.now {
-  border-color: var(--accent);
-}
-.slot > header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 11px;
-  border-bottom: 1px solid var(--line);
-}
-.num {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  background: var(--bg3);
-  color: var(--dim);
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 650;
-  flex: 0 0 auto;
-}
-.slot.now .num {
-  background: var(--accent);
-  color: var(--on-accent);
-}
 .mini {
   padding: 3px 8px;
   border: 1px solid var(--line);
@@ -457,15 +413,6 @@ h2 {
   color: var(--dim);
 }
 
-.slot-body {
-  padding: 10px 11px;
-}
-.roman {
-  margin: 0 0 8px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--dim);
-}
 .answer {
   width: 100%;
   resize: none;
@@ -571,61 +518,6 @@ h2 {
   flex-direction: column;
   gap: 6px;
 }
-.run-rail {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  background: var(--glass);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 6px;
-}
-.rail-btn {
-  height: 40px;
-  padding: 9px 11px;
-  border-radius: 999px;
-  font-size: 13px;
-  background: var(--bg3);
-  border: 1px solid var(--line);
-  flex: 0 0 auto;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.rail-btn.on {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: transparent;
-  font-weight: 650;
-}
-.rail-btn.go {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: transparent;
-  font-weight: 650;
-}
-/* The next button is the one people reach for most, so it is wider than its
-   neighbours — an easier target without making the rail taller. */
-.run-rail .rail-next {
-  display: grid;
-  place-items: center;
-  min-width: 66px;
-  padding: 9px 18px;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1;
-}
-.run-rail .k {
-  height: 40px;
-  margin-right: auto;
-  padding: 9px 14px;
-  border-radius: 999px;
-  font-size: 13px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 650;
-}
-
 .auto-panel {
   display: flex;
   flex-direction: column;
@@ -755,25 +647,6 @@ dialog.share::backdrop {
   flex: 1 1 auto;
   padding: 13px;
   font-size: 14px;
-}
-
-@media (max-width: 380px) {
-  .run-rail {
-    gap: 4px;
-  }
-  .rail-btn {
-    padding: 9px 8px;
-    font-size: 12px;
-  }
-  .run-rail .rail-next {
-    min-width: 56px;
-    padding: 9px 12px;
-    font-size: 12px;
-  }
-  .run-rail .k {
-    padding: 9px 10px;
-    font-size: 12px;
-  }
 }
 
 /* ---------- voice commands: teaching the app your own words ---------- */
@@ -1096,4 +969,108 @@ dialog.zoom::backdrop {
   .run-foot {
     width: 460px;
   }
+}
+
+/* ---------- run: one Chunk at a time ---------- */
+.run-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 120px;
+}
+/* The settings panel stacks above the pills inside the fixed foot, so with it
+   open the stage needs more room at the bottom. */
+.app:has(.auto-panel) .run-stage {
+  padding-bottom: 240px;
+}
+.run-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px 12px;
+}
+.run-head .nm {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.run-end {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 13px;
+}
+.run-focus {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: center;
+}
+.run-roman {
+  margin: 0;
+  font-size: clamp(36px, 11vw, 72px);
+  line-height: 1.2;
+  word-break: break-word;
+}
+.run-answer {
+  font-size: 22px;
+  text-align: center;
+}
+.run-orb {
+  flex: 0 0 auto;
+  width: 104px;
+  height: 104px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 36px;
+}
+.run-pills {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px;
+}
+.run-pill {
+  flex: 0 0 auto;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg3);
+  color: var(--fg);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.run-pill.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+  font-weight: 650;
+}
+/* The next button is the one people reach for most, so it takes the spare
+   width rather than sitting as one more equal pill. */
+.run-pill-next {
+  flex: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: transparent;
+  font-weight: 650;
 }

@@ -137,12 +137,11 @@ describe("Run", () => {
     expect(onFinish).toHaveBeenCalledWith(["圖書館", ""]);
   });
 
-  it("shows the pinyin under every Mandarin Chunk while dictating", () => {
+  it("shows the current Chunk's pinyin while dictating", () => {
     render(<Run run={vocabRun()} onFinish={() => {}} />);
 
     // The reading is on by default, with a switch to turn it off.
     expect(screen.getByText("tú shū guǎn")).toBeTruthy();
-    expect(screen.getByText("yī yuàn")).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: /show pinyin/i })).toBeTruthy();
   });
 
@@ -172,7 +171,7 @@ describe("Run", () => {
 
     openSettings();
     slowDown();
-    fireEvent.click(screen.getAllByRole("button", { name: "▶ speak" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Speak chunk 1" }));
 
     expect(webSpeech.speak).toHaveBeenCalledWith("圖書館", expect.objectContaining({ rate: 0.75 }));
   });
@@ -206,11 +205,10 @@ describe("Run", () => {
     expect(screen.getByRole("button", { name: /75%/ })).toBeTruthy();
   });
 
-  it("says stop whenever anything is speaking, not only the Chunk under the cursor", () => {
+  it("says stop whenever anything is speaking", () => {
     render(<Run run={vocabRun()} onFinish={() => {}} />);
 
-    // Play a Chunk that is not the cursor's: pressing the rail now stops it.
-    fireEvent.click(screen.getAllByRole("button", { name: "▶ speak" })[1]!);
+    fireEvent.click(screen.getByRole("button", { name: "Speak chunk 1" }));
 
     expect(screen.getByRole("button", { name: "Stop" }).textContent).toBe("■");
   });
@@ -219,7 +217,7 @@ describe("Run", () => {
     vi.mocked(webSpeech.speak).mockResolvedValue("failed");
     render(<Run run={vocabRun()} onFinish={() => {}} />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: "▶ speak" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Speak chunk 1" }));
 
     expect(await screen.findByText(/speech failed.*refused to speak/i)).toBeTruthy();
   });
@@ -228,7 +226,7 @@ describe("Run", () => {
     vi.mocked(webSpeech.speak).mockResolvedValue("cut-off");
     render(<Run run={vocabRun()} onFinish={() => {}} />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: "▶ speak" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Speak chunk 1" }));
 
     expect(await screen.findByText(/speech failed.*stopped before it finished/i)).toBeTruthy();
   });
@@ -249,7 +247,7 @@ describe("Run", () => {
 
     // Without a label these announce as "upwards arrow" / "downwards arrow".
     expect(screen.getByRole("button", { name: "Previous chunk" }).textContent).toBe("↑");
-    expect(screen.getByRole("button", { name: "Next chunk" }).textContent).toBe("↓ next");
+    expect(screen.getByRole("button", { name: "Next chunk" }).textContent).toBe("next ↓");
   });
 
   it("cannot walk past either end of the Passage", () => {
@@ -291,7 +289,7 @@ describe("Run", () => {
     vi.useFakeTimers();
     render(<Run run={vocabRun()} onFinish={() => {}} />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: "▶ speak" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Speak chunk 1" }));
     expect(webSpeech.speak).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Next chunk" }));
@@ -301,14 +299,13 @@ describe("Run", () => {
     expect(webSpeech.speak).toHaveBeenLastCalledWith("醫院", expect.anything());
   });
 
-  it("tells the answer fields apart, since every one of them looks the same", () => {
+  it("labels the answer field with the Chunk it is for", () => {
     render(<Run run={vocabRun()} onFinish={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: /type it/i }));
 
-    // A screen reader would otherwise hear N identical "type what you hear".
+    // Only the current Chunk is on screen, so there is one field, labelled.
     expect(screen.getByLabelText("Answer for chunk 1")).toBeTruthy();
-    expect(screen.getByLabelText("Answer for chunk 2")).toBeTruthy();
-    expect(screen.getAllByPlaceholderText("type what you hear")).toHaveLength(2);
+    expect(screen.getAllByPlaceholderText("type what you hear")).toHaveLength(1);
   });
 
   it.each([["More repeats"], ["Longer pause"], ["Slower"]])(
@@ -545,7 +542,7 @@ describe("Run", () => {
     const commands = voiceCommands();
     render(<Run run={vocabRun()} onFinish={() => {}} commands={commands} />);
 
-    fireEvent.click(screen.getAllByRole("button", { name: "▶ speak" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Speak chunk 1" }));
 
     expect(commands.stop).toHaveBeenCalled();
     // Nothing heard while the device is talking counts as a command.
