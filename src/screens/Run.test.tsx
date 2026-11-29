@@ -61,6 +61,9 @@ afterEach(() => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The pinyin switch is remembered in localStorage, so each test starts from
+  // the default rather than inheriting the last one's choice.
+  window.localStorage.clear();
   finishPlay = null;
   // Speech that does not end until the test says so: "something is still
   // speaking" is a state worth being able to look at, an auto-play loop parked
@@ -132,6 +135,36 @@ describe("Run", () => {
     fireEvent.click(screen.getByRole("button", { name: /^end$/i }));
 
     expect(onFinish).toHaveBeenCalledWith(["圖書館", ""]);
+  });
+
+  it("shows the pinyin under every Mandarin Chunk while dictating", () => {
+    render(<Run run={vocabRun()} onFinish={() => {}} />);
+
+    // The reading is on by default, with a switch to turn it off.
+    expect(screen.getByText("tú shū guǎn")).toBeTruthy();
+    expect(screen.getByText("yī yuàn")).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: /show pinyin/i })).toBeTruthy();
+  });
+
+  it("hides the pinyin when the switch is turned off", () => {
+    render(<Run run={vocabRun()} onFinish={() => {}} />);
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /show pinyin/i }));
+
+    expect(screen.queryByText("tú shū guǎn")).toBeNull();
+    expect(screen.queryByText("yī yuàn")).toBeNull();
+  });
+
+  it("shows no pinyin and no switch for a language that has none", () => {
+    render(
+      <Run
+        run={vocabRun({ language: "en", chunks: ["library", "hospital"] })}
+        onFinish={() => {}}
+      />,
+    );
+
+    expect(screen.queryByText("tú shū guǎn")).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /show pinyin/i })).toBeNull();
   });
 
   it("asks the voice for the speed chosen in the popover", () => {

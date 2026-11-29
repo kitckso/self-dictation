@@ -13,6 +13,7 @@ import { isSupported, webSpeech } from "../tts";
 import type { VoiceOption } from "../tts";
 import { deleteCollection, listCollections, saveCollection } from "../storage/db";
 import { newId } from "../lib/id";
+import { readPinyin, storePinyin } from "../lib/pinyinPref";
 import type { Collection } from "../domain/types";
 import { voiceTrainer } from "../voice";
 import { totalSamples, type VoiceProfile } from "../voice/profile";
@@ -87,7 +88,9 @@ export function Setup({
   voiceControl,
   onVoiceControlChange,
 }: Props) {
-  const [language, setLanguage] = useState<LanguageId>(initial?.language ?? "yue");
+  const [language, setLanguage] = useState<LanguageId>(initial?.language ?? "zh");
+  /** Whether a Mandarin Run shows Pinyin under each Chunk. Mandarin only. */
+  const [showPinyin, setShowPinyin] = useState(readPinyin);
   const [mode, setMode] = useState<Mode>(initial?.mode ?? "paragraph");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [text, setText] = useState(initial?.text ?? "");
@@ -272,6 +275,20 @@ export function Setup({
             </button>
           ))}
         </div>
+
+        {language === "zh" && (
+          <label className="roman-toggle">
+            <input
+              type="checkbox"
+              checked={showPinyin}
+              onChange={(event) => {
+                setShowPinyin(event.currentTarget.checked);
+                storePinyin(event.currentTarget.checked);
+              }}
+            />
+            <span>Show pinyin under each chunk while dictating</span>
+          </label>
+        )}
 
         <div className="voice-test">
           <button className="btn" onClick={testVoice} disabled={testState === "speaking"}>

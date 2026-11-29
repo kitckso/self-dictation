@@ -136,11 +136,11 @@ then mark yourself when the Reference is revealed. Never produces a Transcript.
 _Avoid_: Handwriting, offline answer, written answer
 
 **Overlay**:
-A phonetic support layer — Jyutping for Cantonese, Pinyin for Mandarin — that
-would be shown once the Reference is revealed, to help a person read what they
-misheard. Not built yet, so the term is held open for it. An Overlay would
-never be shown while dictating, because it reveals the answer as effectively as
-the Reference does.
+A phonetic support layer — Pinyin for Mandarin — shown under each Chunk while
+dictating, so a person can see the reading of what they hear. A switch turns it
+on or off, and it is on by default. Cantonese has no Overlay: Jyutping is not
+built. An Overlay reveals the reading but not the characters, so it is a reading
+aid rather than the Reference.
 _Avoid_: Hint, annotation, furigana, transliteration
 
 **Reveal**:

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   chunkSteps,
   clampDelay,
@@ -10,6 +10,8 @@ import {
 import { significantLength } from "../domain/chunking";
 import { DEFAULT_RATE, formatRate, MAX_RATE, MIN_RATE, stepRate } from "../domain/rate";
 import { languageById, type LanguageId, type Mode } from "../domain/types";
+import { pinyinOf } from "../domain/romanize";
+import { readPinyin, storePinyin } from "../lib/pinyinPref";
 import { isAndroidLike, webSpeech } from "../tts";
 import type { CommandListener } from "../voice/CommandListener";
 import { describeCommandError, type CommandFailure } from "../voice/errors";
@@ -136,10 +138,25 @@ export function Run({
   const [delaySec, setDelaySec] = useState(5);
   const [rate, setRate] = useState(DEFAULT_RATE);
   const [answerOn, setAnswerOn] = useState<AnswerOn>(() => defaultAnswerOn(run.language));
+  /** Whether a Mandarin Chunk shows its Pinyin. The switch is Mandarin-only. */
+  const [showPinyin, setShowPinyin] = useState(readPinyin);
   const typingAllowed = answerOn === "typed";
   const listRef = useRef<HTMLDivElement>(null);
   const tag = speakTag(run.language);
   const typedCount = Object.values(transcripts).filter((t) => t.trim()).length;
+  /**
+   * The Pinyin under each Chunk, or an empty list when it is not being shown.
+   *
+   * Only Mandarin has an Overlay, so an English or Cantonese Run never computes
+   * it — and a Mandarin Run that has switched it off does not either.
+   */
+  const romanized = useMemo(
+    () =>
+      showPinyin && run.language === "zh"
+        ? run.chunks.map((chunk) => pinyinOf(chunk))
+        : [],
+    [showPinyin, run.chunks, run.language],
+  );
   /** Anything at all is speaking, so every play control now means stop. */
   const playing = auto || speaking !== null;
   /**
@@ -380,6 +397,12 @@ export function Run({
     else setAuto(true);
   }
 
+  /** Turn the Mandarin Pinyin aid on or off, and remember the choice. */
+  function changePinyin(enabled: boolean) {
+    setShowPinyin(enabled);
+    storePinyin(enabled);
+  }
+
   /** Moving the cursor deliberately ends auto-play rather than fighting it. */
   function focusSlot(i: number) {
     if (auto) stopPlayback();
@@ -536,6 +559,16 @@ export function Run({
               Type it
             </button>
           </div>
+          {run.language === "zh" && (
+            <label className="roman-toggle">
+              <input
+                type="checkbox"
+                checked={showPinyin}
+                onChange={(event) => changePinyin(event.currentTarget.checked)}
+              />
+              <span>Show pinyin while dictating</span>
+            </label>
+          )}
         </div>
 
         {run.chunks.map((chunk, i) => (
@@ -565,6 +598,7 @@ export function Run({
             </header>
 
             <div className="slot-body">
+              {romanized[i] && <p className="roman">{romanized[i]}</p>}
               {typingAllowed ? (
                 <textarea
                   className="answer"

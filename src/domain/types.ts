@@ -28,13 +28,13 @@ export interface Language {
 }
 
 export const LANGUAGES: Language[] = [
-  { id: "yue", label: "Cantonese", tags: ["zh-HK", "yue"], requires: "a Cantonese (zh-HK) voice" },
   {
     id: "zh",
     label: "Mandarin",
     tags: ["zh-CN", "zh-Hans", "cmn"],
     requires: "a Chinese (zh-CN) voice",
   },
+  { id: "yue", label: "Cantonese", tags: ["zh-HK", "yue"], requires: "a Cantonese (zh-HK) voice" },
   { id: "en", label: "English", tags: ["en-GB", "en-US", "en"] },
 ];
 

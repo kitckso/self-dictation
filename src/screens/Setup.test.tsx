@@ -57,6 +57,9 @@ vi.mock("../voice", () => ({ voiceTrainer }));
 
 beforeEach(() => {
   vi.mocked(webSpeech.speak).mockResolvedValue("finished");
+  // The pinyin switch is remembered in localStorage, so each test starts from
+  // the default rather than inheriting the last one's choice.
+  window.localStorage.clear();
 });
 
 afterEach(cleanup);
@@ -96,6 +99,18 @@ function renderSetup(props: Partial<Parameters<typeof Setup>[0]> = {}) {
 }
 
 describe("Setup", () => {
+  it("offers the pinyin switch for Mandarin", () => {
+    renderSetup({ initial: { language: "zh", mode: "vocab", title: "", text: "图书馆" } });
+
+    expect(screen.getByRole("checkbox", { name: /show pinyin/i })).toBeTruthy();
+  });
+
+  it("hides the pinyin switch for a language that has none", () => {
+    renderSetup({ initial: { language: "yue", mode: "vocab", title: "", text: "圖書館" } });
+
+    expect(screen.queryByRole("checkbox", { name: /show pinyin/i })).toBeNull();
+  });
+
   it("opens a dictation that arrived in a link", () => {
     const { container } = renderSetup({
       initial: { language: "zh", mode: "vocab", title: "生字", text: "圖書館\n醫院" },
@@ -116,7 +131,7 @@ describe("Setup", () => {
   it("starts from the usual defaults when nothing was shared", () => {
     renderSetup();
 
-    expect(screen.getByRole("button", { name: /Cantonese/ }).getAttribute("aria-pressed")).toBe(
+    expect(screen.getByRole("button", { name: /Mandarin/ }).getAttribute("aria-pressed")).toBe(
       "true",
     );
     expect(screen.queryByText(/shared link/i)).toBeNull();

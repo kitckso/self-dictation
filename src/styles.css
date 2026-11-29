@@ -445,6 +445,12 @@ h2 {
 .slot-body {
   padding: 10px 11px;
 }
+.roman {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dim);
+}
 .answer {
   width: 100%;
   resize: none;
@@ -469,6 +475,21 @@ h2 {
 }
 .answer-on .note {
   margin-top: 8px;
+}
+.roman-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--fg);
+  cursor: pointer;
+}
+.roman-toggle input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
 }
 .ref {
   font-size: 18px;

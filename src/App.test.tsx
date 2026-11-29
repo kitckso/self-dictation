@@ -366,7 +366,7 @@ describe("App", () => {
     fireEvent.change(screen.getByPlaceholderText(/圖書館/), { target: { value: "圖書館" } });
     fireEvent.click(screen.getByRole("button", { name: /start dictation/i }));
 
-    // Cantonese is written on paper, so it is marked rather than typed.
+    // Chinese is written on paper, so it is marked rather than typed.
     fireEvent.click(await screen.findByRole("button", { name: /^end$/i }));
     fireEvent.click(screen.getByRole("button", { name: /✗ wrong/ }));
 
